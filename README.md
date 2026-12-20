@@ -1,23 +1,29 @@
-# Bioisostere-prediction-using-deep-learning
-<b>Prediction of Bioisostere using deep learning method<b>
+# Bioisostere prediction with deep learning
 
-<b>Theme: Bioisostere prediction using deep learning <b>
+Predicting which chemical groups can stand in for each other in a drug molecule.
 
-<b>Dataset: Dataset extracted from ChEMBL database. Dataset containing each substituent’s SMILES structure and 20 similar analogues.<b>
+A worked example from a research project I did in 2022. The full research cannot be published, so this notebook shows the method end to end on public data.
 
-<b>Data science approaches<b>
+## Why
 
-<b>Generation of Training matrix X<b>
+Medicinal chemists improve a drug candidate by swapping one substituent for another that keeps the activity but fixes a problem: solubility, metabolism, patent space. Groups that can be exchanged this way are called bioisosteres, and which swaps work is mostly expert knowledge and published precedent. A model trained on known replacements can propose candidates for a group nobody has written about.
 
-Using Rdkit python cheminformatic library to calculate each substituent’s molecular descriptor as well as each’s analogues 
+## Data
 
-Reduce the dimensionality of molecular descriptors by Principal component analysis method(PCA)
+Substituents and their analogues extracted from the ChEMBL database, about 2,100 rows. Each row is one substituent in SMILES form together with up to 20 analogues already known to replace it.
 
-<b>Generation of Training matrix Y <b>
+## Method
 
-Multi-hot encoding: the positions corresponding to the analogues of the parent substituent were marked as 1, other positions remained 0) 
+1. **Features.** RDKit molecular descriptors for every substituent, around 200 per structure.
+2. **Dimension reduction.** PCA over the descriptors; the leading components carry almost all of the variance.
+3. **Labels.** A multi-hot matrix: for each substituent, a 1 in the column of each analogue known to replace it, 0 everywhere else. The task is therefore multi-label, not single-class.
+4. **Model.** A Keras feed-forward network trained with binary cross-entropy to predict that matrix.
 
-<b>Deep learning prediction model<b>
+The output is a probability for each candidate analogue, so the trained model can be asked which groups are the most likely replacements for a given substituent.
 
-Using X as an input, and Y as an output, implement the deep neural network model based on the Tensorflow Keras framework. 
-tested several architectures. Validate the model accuracy by leave-out-cross-validation!
+## What this notebook does and does not do
+
+- It runs the whole pipeline, from SMILES to predicted probabilities.
+- It stops there. There is no held-out evaluation in this notebook, so nothing here measures how good the suggestions are.
+- It reads the dataset from a local path, so you need your own copy of the source file to run it.
+- The network is wide for a dataset of this size, and the number of principal components kept is at the low end. Both are worth revisiting before anyone reads the probabilities as a ranking.
